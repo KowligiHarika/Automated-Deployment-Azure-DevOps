@@ -1,0 +1,32 @@
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: '3.11'
+    displayName: 'Use Python 3.11'
+
+  - script: |
+      python -m pip install --upgrade pip
+      pip install -r requirements-dev.txt
+    displayName: 'Install dependencies'
+
+  - script: |
+      pytest -q
+    displayName: 'Run automated tests'
+
+  - task: PublishBuildArtifacts@1
+    inputs:
+      PathtoPublish: '$(Build.SourcesDirectory)'
+      ArtifactName: 'flask-app'
+      publishLocation: 'Container'
+    displayName: 'Publish application artifact'
+
+# Optional deployment:
+# Add an Azure Web App service connection in Azure DevOps, then add the
+# AzureWebApp@1 task after tests pass. Do not paste publish profiles/secrets
+# into this YAML file or commit them to GitHub.
